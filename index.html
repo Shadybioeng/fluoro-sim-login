@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fluoroscopy simulators · sign in</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#132430;--mut:#566a78;--line:#d3dce3;--acc:#0f6e78;--acc2:#0b5960;--bad:#a3241b;--ok:#1d6a44}
+@media (prefers-color-scheme:dark){:root{--bg:#0d151b;--card:#141e26;--ink:#e3eaef;--mut:#9babb6;--line:#2a3946;--acc:#3fb6c0;--acc2:#5cc8d1;--bad:#f39488;--ok:#7dd6a0}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;padding:24px 14px}
+.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 24px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:13.5px;margin:2px 0 18px}
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 5px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+input.code{font:600 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.45em;text-align:center;direction:ltr}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:16px;padding:11px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--acc2)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.msg{min-height:20px;font-size:13.5px;margin-top:10px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.apps{display:grid;gap:10px;margin-top:6px}
+.app{display:flex;gap:12px;align-items:center;text-align:start;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.app:hover{border-color:var(--acc)}
+.app b{display:block;font-size:15px}.app span{color:var(--mut);font-size:13px}
+.app i{font-style:normal;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:rgba(15,110,120,.12);color:var(--acc);font-weight:700;flex:none}
+.chk{display:flex;gap:9px;align-items:flex-start;font-weight:400;font-size:13.5px;margin-top:14px}
+.chk input{width:auto;margin-top:3px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--mut)}
+.lang{position:fixed;top:12px;inset-inline-end:12px;width:auto;padding:5px 8px;font-size:13px}
+footer{margin-top:18px;max-width:560px;text-align:center;color:var(--mut);font-size:12px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;margin:18px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+.hide{display:none}
+</style>
+</head>
+<body>
+<select class="lang" id="lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select>
+<main class="card" id="card" aria-live="polite"><div class="spin"></div></main>
+<footer id="foot"></footer>
+
+<script type="module">
+/* ====== SETTINGS: paste the two values from Supabase → Project Settings → API ====== */
+/* Fluoro sign-in page (fluoro-sim-login). It is separate from the CT sign-in page (ct-sim-login):
+   its own Supabase project, its own session key in the browser, its own language key and its own app files. */
+const SUPABASE_URL = "https://cdieihznnccxghpcqtrl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_UPthJcnfsrolB97eyTZSGQ_mV6g6Dal";
+/* Files in the private Supabase bucket "apps" of the Fluoro project */
+const APPS = {
+  sim:       { file: "Fluoro_Simulator.html", n: "Fluoro Simulator", na: "محاكي التنظير الإشعاعي", d: "Settings, patient dose, image quality and staff dose", da: "الإعدادات وجرعة المريض وجودة الصورة وجرعة العاملين", i: "S" },
+  course:    { file: "Fluoro_Course.html",    n: "Fluoro Course",    na: "دورة التنظير الإشعاعي", d: "Three levels: missions, level tests and a certificate", da: "ثلاثة مستويات: مهام واختبارات مستوى وشهادة", i: "Co" },
+  challenge: { file: "Fluoro_Challenge.html", n: "Fluoro Challenge", na: "تحدي التنظير الإشعاعي", d: "Study: predict, learn, predict again", da: "الدراسة: تنبّأ، تعلّم، ثم تنبّأ مرة أخرى", i: "C" }
+};
+/* ================================================================================ */
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const T = {
+  en: { title:"Fluoroscopy simulators", sub:"Sign in with your email. We send you a 6-digit code; no password is needed.",
+    email:"Email", send:"Send me a code", sending:"Sending…", code:"Enter the 6-digit code sent to {e}. If it does not arrive within a minute, check your Spam folder.", verify:"Sign in", checking:"Checking…",
+    resend:"Send a new code", other:"Use another email", badmail:"Please enter a valid email address.", badcode:"The code is wrong or has expired. Request a new code.",
+    sendfail:"The code could not be sent: {m}", wait:"Please wait {s} s before requesting a new code.",
+    prof:"Tell us about you", profsub:"Needed once. Only the study team sees this information.", name:"Full name", country:"Country", job:"Role", inst:"Institution (optional)",
+    jobs:{ir:"Interventional radiologist or cardiologist",phy:"Other physician who uses fluoroscopy",res:"Resident / fellow",rt:"Radiographer / technologist",nur:"Nurse in the fluoroscopy room",mp:"Medical physicist / biomedical engineer",stu:"Physics student / trainee",oth:"Other"},
+    consent:"I agree that my name, email, country, role and the times I use the tools are kept by the study team, and used only for this research project.", save:"Continue", need:"Please fill in all required fields and tick the agreement.",
+    pend:"Request received", pendp:"Thank you, {n}. The tools are not public until the research is published, so each account is approved by the study team. You will be able to sign in as soon as your account is approved.", recheck:"Check again", stillp:"Not approved yet.",
+    pick:"Choose a tool", hi:"Signed in as {e}", out:"Sign out", loading:"Loading {a}…", loadfail:"The tool could not be loaded: {m}",
+    notset:"This page is not set up yet (Supabase address missing).",
+    foot:"Educational tools only; not for clinical or regulatory use. · Idea and design: Dr Shady Alkhazzam · Shadybioeng@gmail.com" },
+  ar: { title:"محاكيات التنظير الإشعاعي", sub:"سجّل الدخول ببريدك الإلكتروني. نرسل لك رمزاً من 6 أرقام، ولا حاجة إلى كلمة سر.",
+    email:"البريد الإلكتروني", send:"أرسل لي الرمز", sending:"جارٍ الإرسال…", code:"أدخل الرمز المكوّن من 6 أرقام المرسل إلى {e}. إن لم يصل خلال دقيقة، فافحص مجلد الرسائل غير المرغوب فيها (Spam).", verify:"دخول", checking:"جارٍ التحقق…",
+    resend:"أرسل رمزاً جديداً", other:"استخدم بريداً آخر", badmail:"أدخل بريداً إلكترونياً صحيحاً.", badcode:"الرمز خاطئ أو انتهت صلاحيته. اطلب رمزاً جديداً.",
+    sendfail:"تعذّر إرسال الرمز: {m}", wait:"انتظر {s} ثانية قبل طلب رمز جديد.",
+    prof:"معلومات عنك", profsub:"تُطلب مرة واحدة فقط، ولا يراها إلا فريق الدراسة.", name:"الاسم الكامل", country:"البلد", job:"الوظيفة", inst:"جهة العمل (اختياري)",
+    jobs:{ir:"طبيب أشعة تداخلية أو طبيب قلب تداخلي",phy:"طبيب آخر يستخدم التنظير (جراح، مسالك بولية، جهاز هضمي…)",res:"طبيب مقيم / زميل",rt:"فني أشعة",nur:"ممرض في غرفة التنظير",mp:"فيزيائي طبي / مهندس طبي",stu:"طالب / متدرب فيزياء",oth:"أخرى"},
+    consent:"أوافق على أن يحتفظ فريق الدراسة باسمي وبريدي وبلدي ووظيفتي وأوقات استخدامي للأدوات، وأن تُستخدم لهذا المشروع البحثي فقط.", save:"متابعة", need:"املأ الحقول المطلوبة وضع علامة على الموافقة.",
+    pend:"وصل طلبك", pendp:"شكراً لك يا {n}. الأدوات ليست عامة حتى نشر البحث، لذلك يوافق فريق الدراسة على كل حساب. ستتمكن من الدخول فور الموافقة على حسابك.", recheck:"تحقق مرة أخرى", stillp:"لم تتم الموافقة بعد.",
+    pick:"اختر الأداة", hi:"دخلت باسم {e}", out:"تسجيل الخروج", loading:"جارٍ تحميل {a}…", loadfail:"تعذّر تحميل الأداة: {m}",
+    notset:"هذه الصفحة غير مُعدّة بعد (عنوان Supabase غير موجود).",
+    foot:"أدوات تعليمية فقط؛ ليست للاستخدام السريري أو التنظيمي. · الفكرة والتصميم: د. شادي الخزام · Shadybioeng@gmail.com" }
+};
+let L = (() => { try { return localStorage.getItem("fluorogate-lang") || ((navigator.language||"").startsWith("ar") ? "ar" : "en"); } catch(e) { return "en"; } })();
+const tr = (k, p={}) => String(T[L][k] ?? T.en[k]).replace(/\{(\w+)\}/g, (m, x) => p[x] ?? m);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const card = $("card");
+const want = new URLSearchParams(location.search).get("app");
+let email = "", lastSend = 0, view = null;
+
+function chrome(){ document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr"; $("lang").value = L; $("foot").textContent = tr("foot"); }
+$("lang").onchange = e => { L = e.target.value; try { localStorage.setItem("fluorogate-lang", L); } catch(_) {} chrome(); view && view(); };
+chrome();
+
+const head = (h, s) => `<div class="top"><div class="logo">FL</div><div><h1>${esc(h)}</h1></div></div><p class="sub">${esc(s)}</p>`;
+const msg = (t, c="bad") => { const m = $("msg"); if (m) { m.className = "msg " + c; m.textContent = t; } };
+const emailOK = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+
+if (!/^https:\/\//.test(SUPABASE_URL)) { card.innerHTML = head(tr("title"), tr("notset")); throw new Error("Supabase not set"); }
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "fluorogate-auth" } });
+
+/* ---- 1. email ---- */
+function vEmail(){ view = vEmail;
+  card.innerHTML = head(tr("title"), tr("sub")) + `<form id="f"><label for="em">${tr("email")}</label><input id="em" type="email" autocomplete="email" required value="${esc(email)}" dir="ltr"><button class="btn" id="go">${tr("send")}</button><div id="msg" class="msg"></div></form>`;
+  $("em").focus();
+  $("f").onsubmit = async ev => { ev.preventDefault(); email = $("em").value.trim().toLowerCase();
+    if (!emailOK(email)) return msg(tr("badmail"));
+    await sendCode() && vCode(); };
+}
+async function sendCode(){
+  const left = Math.ceil(60 - (Date.now() - lastSend) / 1000);
+  if (lastSend && left > 0) { msg(tr("wait", {s:left})); return false; }
+  const b = $("go"); if (b) { b.disabled = true; b.textContent = tr("sending"); }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if (b) { b.disabled = false; b.textContent = tr("send"); }
+  if (error) { msg(tr("sendfail", {m: error.message})); return false; }
+  lastSend = Date.now(); return true;
+}
+/* ---- 2. code ---- */
+function vCode(){ view = vCode;
+  card.innerHTML = head(tr("title"), tr("code", {e: email})) + `<form id="f"><input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*" aria-label="code" required><button class="btn" id="vb">${tr("verify")}</button><div id="msg" class="msg"></div>
+   <div class="row"><button type="button" class="link" id="rs">${tr("resend")}</button><button type="button" class="link" id="ot">${tr("other")}</button></div></form>`;
+  $("cd").focus();
+  $("rs").onclick = async () => { if (await sendCode()) msg("✓", "ok"); };
+  $("ot").onclick = () => { lastSend = 0; vEmail(); };
+  $("f").onsubmit = async ev => { ev.preventDefault(); const token = $("cd").value.replace(/\D/g, "");
+    $("vb").disabled = true; $("vb").textContent = tr("checking");
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    $("vb").disabled = false; $("vb").textContent = tr("verify");
+    if (error) return msg(tr("badcode"));
+    route(); };
+}
+/* ---- 3. profile (first time only) ---- */
+function vProfile(user){ view = () => vProfile(user);
+  const J = T[L].jobs || T.en.jobs;
+  card.innerHTML = head(tr("prof"), tr("profsub")) + `<form id="f">
+   <label for="nm">${tr("name")} *</label><input id="nm" required maxlength="80" autocomplete="name">
+   <label for="co">${tr("country")} *</label><input id="co" required maxlength="60" autocomplete="country-name">
+   <label for="jb">${tr("job")} *</label><select id="jb" required><option value="">—</option>${Object.keys(T.en.jobs).map(k => `<option value="${k}">${esc(J[k])}</option>`).join("")}</select>
+   <label for="in">${tr("inst")}</label><input id="in" maxlength="120" autocomplete="organization">
+   <label class="chk"><input type="checkbox" id="cs"><span>${tr("consent")}</span></label>
+   <button class="btn" id="sv">${tr("save")}</button><div id="msg" class="msg"></div></form>`;
+  $("f").onsubmit = async ev => { ev.preventDefault();
+    const row = { id: user.id, email: user.email, full_name: $("nm").value.trim(), country: $("co").value.trim(), job: $("jb").value, institution: $("in").value.trim() || null, consent: $("cs").checked };
+    if (!row.full_name || !row.country || !row.job || !row.consent) return msg(tr("need"));
+    $("sv").disabled = true;
+    const { error } = await sb.from("profiles").insert(row);
+    $("sv").disabled = false;
+    if (error) return msg(error.message);
+    route(); };
+}
+/* ---- 4. waiting for approval ---- */
+function vPending(p){ view = () => vPending(p);
+  card.innerHTML = head(tr("pend"), "") + `<p>${esc(tr("pendp", {n: p.full_name}))}</p><button class="btn" id="rc">${tr("recheck")}</button><div id="msg" class="msg"></div>
+   <div class="row"><span dir="ltr">${esc(p.email)}</span><button class="link" id="so">${tr("out")}</button></div>`;
+  $("rc").onclick = async () => { const q = await getProfile(p.id); if (q && q.approved) route(); else msg(tr("stillp")); };
+  $("so").onclick = signOut;
+}
+/* ---- 5. choose a tool ---- */
+function vMenu(p){ view = () => vMenu(p);
+  card.innerHTML = head(tr("pick"), tr("hi", {e: p.email})) + `<div class="apps">${Object.entries(APPS).map(([k, a]) =>
+    `<button class="app" data-k="${k}"><i>${a.i}</i><span><b>${esc(L === "ar" ? a.na : a.n)}</b><span>${esc(L === "ar" ? a.da : a.d)}</span></span></button>`).join("")}</div>
+    <div id="msg" class="msg"></div><div class="row"><span></span><button class="link" id="so">${tr("out")}</button></div>`;
+  card.querySelectorAll(".app").forEach(b => b.onclick = () => openApp(b.dataset.k, p));
+  $("so").onclick = signOut;
+}
+async function getProfile(id){ const { data } = await sb.from("profiles").select("*").eq("id", id).maybeSingle(); return data; }
+async function signOut(){ await sb.auth.signOut(); email = ""; vEmail(); }
+
+/* ---- load the tool from the private bucket and replace this page with it ---- */
+async function openApp(k, p){
+  const a = APPS[k]; if (!a) return vMenu(p);
+  card.innerHTML = `<p style="text-align:center">${esc(tr("loading", {a: L === "ar" ? a.na : a.n}))}</p><div class="spin"></div><div id="msg" class="msg"></div>`;
+  const { data, error } = await sb.storage.from("apps").download(a.file);
+  if (error || !data) { vMenu(p); return msg(tr("loadfail", {m: error ? error.message : "empty"})); }
+  const html = await data.text();
+  sb.from("access_log").insert({ user_id: p.id, app: k }).then(() => {});
+  sb.from("profiles").update({ last_login: new Date().toISOString() }).eq("id", p.id).then(() => {});
+  /* from the menu: add a history step, so the browser Back button returns to the menu */
+  if (want !== k) history.pushState(null, "", "?app=" + k + location.hash);
+  /* the Challenge and the Course read these to fill in the participant's details */
+  window.FLUORO_USER = { name: p.full_name, email: p.email, country: p.country, role: p.job };
+  /* first visit of a tool: open it in the language of this page (the tool keeps its own choice after that) */
+  try { const lk = { course: "fluorocourse-lang", challenge: "fluorochallenge-lang" }[k]; if (lk && !localStorage.getItem(lk)) localStorage.setItem(lk, L); } catch(_) {}
+  document.open(); document.write(html); document.close();
+  addMenuButton();
+  window.addEventListener("popstate", () => location.reload());
+}
+/* small button in the corner of every tool: back to the list of tools */
+function addMenuButton(){
+  const put = () => {
+    if (document.getElementById("flgate-home")) return;
+    const b = document.createElement("a");
+    b.id = "flgate-home";
+    b.href = location.pathname;
+    b.textContent = L === "ar" ? "☰ الأدوات" : "☰ Tools";
+    b.title = L === "ar" ? "العودة إلى قائمة الأدوات" : "Back to the list of tools";
+    b.setAttribute("aria-label", b.title);
+    b.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:2147483647;height:34px;min-width:34px;padding:0 10px;display:flex;align-items:center;gap:6px;border-radius:999px;background:#0f6e78;color:#fff;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25);opacity:.75;direction:ltr;white-space:nowrap;overflow:hidden";
+    const lab = b.textContent; b.textContent = "☰";
+    b.onmouseenter = () => { b.style.opacity = "1"; b.textContent = lab; };
+    b.onmouseleave = () => { b.style.opacity = ".75"; b.textContent = "☰"; };
+    b.onclick = ev => { ev.preventDefault();
+      if (["challenge", "course"].includes(new URLSearchParams(location.search).get("app")) && !confirm(L === "ar" ? "العودة إلى قائمة الأدوات؟ يُحفظ تقدّمك في الاختبار، ويمكنك المتابعة لاحقاً." : "Go back to the list of tools? Your progress in the test is saved and you can continue later.")) return;
+      location.href = location.pathname; };
+    (document.body || document.documentElement).appendChild(b);
+    const st = document.createElement("style"); st.textContent = "@media print{#flgate-home{display:none!important}}"; document.head && document.head.appendChild(st);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
+  setTimeout(put, 1500);
+}
+
+async function route(){
+  card.innerHTML = `<div class="spin"></div>`;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return vEmail();
+  const p = await getProfile(session.user.id);
+  if (!p) return vProfile(session.user);
+  if (!p.approved) return vPending(p);
+  if (want && APPS[want]) return openApp(want, p);
+  vMenu(p);
+}
+route();
+</script>
+</body>
+</html>
