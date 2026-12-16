@@ -10,7 +10,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#0d151b;--card:#141e26;--ink:#e3eaef;--mut:#9babb6;--line:#2a3946;--acc:#3fb6c0;--acc2:#5cc8d1;--bad:#f39488;--ok:#7dd6a0}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif;padding:24px 14px}
-.card{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 24px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.card{width:100%;max-width:440px;transition:max-width .2s}.card.wide{max-width:620px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 24px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .logo{width:38px;height:38px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
 h1{font-size:19px;margin:0}
@@ -24,11 +24,18 @@ input.code{font:600 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacin
 .btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
 .link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:0;text-decoration:underline}
 .msg{min-height:20px;font-size:13.5px;margin-top:10px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
-.apps{display:grid;gap:10px;margin-top:6px}
-.app{display:flex;gap:12px;align-items:center;text-align:start;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.app:hover{border-color:var(--acc)}
-.app b{display:block;font-size:15px}.app span{color:var(--mut);font-size:13px}
-.app i{font-style:normal;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:rgba(15,110,120,.12);color:var(--acc);font-weight:700;flex:none}
+.apps{display:grid;gap:14px;margin-top:10px}
+.app{--c:#0f6e78;--t:rgba(15,110,120,.07);display:flex;gap:16px;align-items:center;text-align:start;width:100%;padding:16px 16px;border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:12px;background:var(--t);color:var(--ink);font:inherit;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.app:hover,.app:focus-visible{border-color:var(--c);box-shadow:0 4px 14px rgba(0,0,0,.10);outline:none}
+.app.course{--c:#0f6e78;--t:rgba(15,110,120,.07)}.app.sim{--c:#2c62b5;--t:rgba(44,98,181,.07)}.app.challenge{--c:#b0621c;--t:rgba(176,98,28,.07)}
+.app .ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff;flex:none}
+.app .ic svg{width:28px;height:28px}
+.app .tx{flex:1;min-width:0}
+.app b{display:inline;font-size:17px}.app .ds{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.app .tag{display:inline-block;margin-inline-start:8px;padding:1px 9px;border:1px solid var(--c);border-radius:999px;color:var(--c);font-size:12px;font-weight:600;vertical-align:2px;white-space:nowrap}
+.app .chev{color:var(--c);font-size:22px;line-height:1;flex:none}
+[dir=rtl] .app .chev{transform:scaleX(-1)}
+@media (prefers-color-scheme:dark){.app.course{--c:#3fb6c0;--t:rgba(63,182,192,.10)}.app.sim{--c:#6b9be6;--t:rgba(107,155,230,.10)}.app.challenge{--c:#e0954f;--t:rgba(224,149,79,.10)}.app .ic{color:#0d151b}}
 .chk{display:flex;gap:9px;align-items:flex-start;font-weight:400;font-size:13.5px;margin-top:14px}
 .chk input{width:auto;margin-top:3px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--mut)}
@@ -48,13 +55,19 @@ footer{margin-top:18px;max-width:560px;text-align:center;color:var(--mut);font-s
 /* ====== SETTINGS: paste the two values from Supabase → Project Settings → API ====== */
 /* Fluoro sign-in page (fluoro-sim-login). It is separate from the CT sign-in page (ct-sim-login):
    its own Supabase project, its own session key in the browser, its own language key and its own app files. */
-const SUPABASE_URL = "https://cdieihznnccxghpcqtrl.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_UPthJcnfsrolB97eyTZSGQ_mV6g6Dal";
+const SUPABASE_URL = "__SUPABASE_URL__";
+const SUPABASE_ANON_KEY = "__SUPABASE_ANON_KEY__";
 /* Files in the private Supabase bucket "apps" of the Fluoro project */
 const APPS = {
-  sim:       { file: "Fluoro_Simulator.html", n: "Fluoro Simulator", na: "محاكي التنظير الإشعاعي", d: "Settings, patient dose, image quality and staff dose", da: "الإعدادات وجرعة المريض وجودة الصورة وجرعة العاملين", i: "S" },
-  course:    { file: "Fluoro_Course.html",    n: "Fluoro Course",    na: "دورة التنظير الإشعاعي", d: "Three levels: missions, level tests and a certificate", da: "ثلاثة مستويات: مهام واختبارات مستوى وشهادة", i: "Co" },
-  challenge: { file: "Fluoro_Challenge.html", n: "Fluoro Challenge", na: "تحدي التنظير الإشعاعي", d: "Study: predict, learn, predict again", da: "الدراسة: تنبّأ، تعلّم، ثم تنبّأ مرة أخرى", i: "C" }
+  course:    { file: "Fluoro_Course.html",    n: "Fluoro Course",    na: "دورة التنظير الإشعاعي", d: "Start here: three levels with missions in the simulator, level tests and a certificate", da: "ابدأ من هنا: ثلاثة مستويات فيها مهام في المحاكي واختبارات مستوى وشهادة", i: "cap" },
+  sim:       { file: "Fluoro_Simulator.html", n: "Fluoro Simulator", na: "محاكي التنظير الإشعاعي", d: "Settings, patient dose, image quality and staff dose", da: "الإعدادات وجرعة المريض وجودة الصورة وجرعة العاملين", i: "carm" },
+  challenge: { file: "Fluoro_Challenge.html", n: "Fluoro Challenge", na: "تحدي التنظير الإشعاعي", d: "Study: predict, learn, predict again", da: "الدراسة: تنبّأ، تعلّم، ثم تنبّأ مرة أخرى", i: "check", tag: "Temporary · for the study only", taga: "مؤقت · للدراسة فقط" }
+};
+/* order of the list = order above: Course (start here), Simulator, Challenge (temporary, for the study) */
+const ICONS = {
+  cap:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.3V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.7"/><path d="M22 9.5V14"/></svg>',
+  carm:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a8 8 0 0 0 0 16"/><rect x="9" y="2.5" width="8" height="3" rx="1"/><rect x="9" y="18.5" width="6" height="3" rx="1"/><path d="M12.5 7.5v9" stroke-dasharray="1.6 2"/><path d="M7.5 12h14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg>'
 };
 /* ================================================================================ */
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -103,7 +116,7 @@ if (!/^https:\/\//.test(SUPABASE_URL)) { card.innerHTML = head(tr("title"), tr("
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "fluorogate-auth" } });
 
 /* ---- 1. email ---- */
-function vEmail(){ view = vEmail;
+function vEmail(){ view = vEmail; card.classList.remove("wide");
   card.innerHTML = head(tr("title"), tr("sub")) + `<form id="f"><label for="em">${tr("email")}</label><input id="em" type="email" autocomplete="email" required value="${esc(email)}" dir="ltr"><button class="btn" id="go">${tr("send")}</button><div id="msg" class="msg"></div></form>`;
   $("em").focus();
   $("f").onsubmit = async ev => { ev.preventDefault(); email = $("em").value.trim().toLowerCase();
@@ -120,7 +133,7 @@ async function sendCode(){
   lastSend = Date.now(); return true;
 }
 /* ---- 2. code ---- */
-function vCode(){ view = vCode;
+function vCode(){ view = vCode; card.classList.remove("wide");
   card.innerHTML = head(tr("title"), tr("code", {e: email})) + `<form id="f"><input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]*" aria-label="code" required><button class="btn" id="vb">${tr("verify")}</button><div id="msg" class="msg"></div>
    <div class="row"><button type="button" class="link" id="rs">${tr("resend")}</button><button type="button" class="link" id="ot">${tr("other")}</button></div></form>`;
   $("cd").focus();
@@ -134,7 +147,7 @@ function vCode(){ view = vCode;
     route(); };
 }
 /* ---- 3. profile (first time only) ---- */
-function vProfile(user){ view = () => vProfile(user);
+function vProfile(user){ view = () => vProfile(user); card.classList.remove("wide");
   const J = T[L].jobs || T.en.jobs;
   card.innerHTML = head(tr("prof"), tr("profsub")) + `<form id="f">
    <label for="nm">${tr("name")} *</label><input id="nm" required maxlength="80" autocomplete="name">
@@ -153,16 +166,16 @@ function vProfile(user){ view = () => vProfile(user);
     route(); };
 }
 /* ---- 4. waiting for approval ---- */
-function vPending(p){ view = () => vPending(p);
+function vPending(p){ view = () => vPending(p); card.classList.remove("wide");
   card.innerHTML = head(tr("pend"), "") + `<p>${esc(tr("pendp", {n: p.full_name}))}</p><button class="btn" id="rc">${tr("recheck")}</button><div id="msg" class="msg"></div>
    <div class="row"><span dir="ltr">${esc(p.email)}</span><button class="link" id="so">${tr("out")}</button></div>`;
   $("rc").onclick = async () => { const q = await getProfile(p.id); if (q && q.approved) route(); else msg(tr("stillp")); };
   $("so").onclick = signOut;
 }
 /* ---- 5. choose a tool ---- */
-function vMenu(p){ view = () => vMenu(p);
+function vMenu(p){ view = () => vMenu(p); card.classList.add("wide");
   card.innerHTML = head(tr("pick"), tr("hi", {e: p.email})) + `<div class="apps">${Object.entries(APPS).map(([k, a]) =>
-    `<button class="app" data-k="${k}"><i>${a.i}</i><span><b>${esc(L === "ar" ? a.na : a.n)}</b><span>${esc(L === "ar" ? a.da : a.d)}</span></span></button>`).join("")}</div>
+    `<button class="app ${k}" data-k="${k}"><span class="ic">${ICONS[a.i] || ""}</span><span class="tx"><b>${esc(L === "ar" ? a.na : a.n)}</b>${a.tag ? `<span class="tag">${esc(L === "ar" ? a.taga : a.tag)}</span>` : ""}<span class="ds">${esc(L === "ar" ? a.da : a.d)}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>
     <div id="msg" class="msg"></div><div class="row"><span></span><button class="link" id="so">${tr("out")}</button></div>`;
   card.querySelectorAll(".app").forEach(b => b.onclick = () => openApp(b.dataset.k, p));
   $("so").onclick = signOut;
@@ -172,7 +185,7 @@ async function signOut(){ await sb.auth.signOut(); email = ""; vEmail(); }
 
 /* ---- load the tool from the private bucket and replace this page with it ---- */
 async function openApp(k, p){
-  const a = APPS[k]; if (!a) return vMenu(p);
+  const a = APPS[k]; if (!a) return vMenu(p); card.classList.remove("wide");
   card.innerHTML = `<p style="text-align:center">${esc(tr("loading", {a: L === "ar" ? a.na : a.n}))}</p><div class="spin"></div><div id="msg" class="msg"></div>`;
   const { data, error } = await sb.storage.from("apps").download(a.file);
   if (error || !data) { vMenu(p); return msg(tr("loadfail", {m: error ? error.message : "empty"})); }
